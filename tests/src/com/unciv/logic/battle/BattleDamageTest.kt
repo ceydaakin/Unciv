@@ -185,4 +185,29 @@ class BattleDamageTest {
         assertTrue(defenceModifiers.isEmpty())
         assertEquals(0, defenceModifiers.sumValues())
     }
+
+    @Test
+    fun `flat Strength from a global unique applies to attacking and defending strength`() {
+        // given: nation-wide unique (#16120: worked only as a unit/promotion unique)
+        val civ = testGame.addCiv("[+20] Strength <for [Military] units>")
+        val unit = testGame.addUnit("Warrior", civ, testGame.getTile(-1, 0))
+        val combatant = MapUnitCombatant(unit)
+
+        // then
+        assertEquals(unit.baseUnit.strength + 20, combatant.getAttackingStrength(MapUnitCombatant(defaultDefenderUnit)))
+        assertEquals(unit.baseUnit.strength + 20, combatant.getDefendingStrength(MapUnitCombatant(defaultAttackerUnit)))
+    }
+
+    @Test
+    fun `flat Strength from a policy applies to attacking strength`() {
+        // given
+        val policy = testGame.createPolicy("[+20] Strength <when attacking>")
+        attackerCiv.policies.adopt(policy, true)
+        val attacker = MapUnitCombatant(defaultAttackerUnit)
+        val defender = MapUnitCombatant(defaultDefenderUnit)
+
+        // then
+        assertEquals(defaultAttackerUnit.baseUnit.strength + 20, attacker.getAttackingStrength(defender))
+        assertEquals(defaultAttackerUnit.baseUnit.strength, attacker.getDefendingStrength(defender))
+    }
 }
