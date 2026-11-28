@@ -1,6 +1,7 @@
 package com.unciv.logic.battle
 
 import com.unciv.UncivGame
+import com.unciv.logic.automation.civilization.BarbarianAutomation
 import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.civilization.diplomacy.DiplomaticStatus
 import com.unciv.logic.map.HexCoord
@@ -379,6 +380,32 @@ class BattleTest(private val pathfindingAlgorithm: PathfindingAlgorithm) {
         // then
         assertEquals(DiplomaticStatus.War, attackerCiv.getDiplomacyManager(defenderCiv)!!.diplomaticStatus)
         assertEquals(DiplomaticStatus.War, attackerCiv.getDiplomacyManager(thirdCiv)!!.diplomaticStatus)
+    }
+
+    @Test
+    fun `barbarians may nuke other civs without having diplomacy with them`() {
+        // given
+        val barbarianCiv = testGame.addBarbarianCiv()
+        val nuke = testGame.addDefaultRangedUnitWithUniques(barbarianCiv, testGame.getTile(2,0),
+            "Nuclear weapon of Strength [1]", "Blast radius [1]", UniqueType.SelfDestructs.text)
+
+        // then
+        assertTrue(Nuke.mayUseNuke(MapUnitCombatant(nuke), defaultDefenderUnit.getTile()))
+    }
+
+    @Test
+    fun `barbarian automation attacks with nuclear weapons`() {
+        // given
+        val barbarianCiv = testGame.addBarbarianCiv()
+        val nuke = testGame.addDefaultRangedUnitWithUniques(barbarianCiv, testGame.getTile(2,0),
+            "Nuclear weapon of Strength [1]", "Blast radius [1]", UniqueType.SelfDestructs.text)
+
+        // when
+        BarbarianAutomation(barbarianCiv).automate()
+
+        // then
+        assertTrue(nuke.isDestroyed) // self-destructed on detonation
+        assertTrue(defaultDefenderUnit.isDestroyed || defaultAttackerUnit.isDestroyed) // one of them was ground zero
     }
 
     @Test
