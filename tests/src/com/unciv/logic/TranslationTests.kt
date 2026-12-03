@@ -13,10 +13,12 @@ import com.unciv.models.metadata.LocaleCode
 import com.unciv.models.ruleset.Ruleset
 import com.unciv.models.ruleset.RulesetCache
 import com.unciv.models.ruleset.unique.Unique
+import com.unciv.models.ruleset.unique.UniqueParameterType
 import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.models.ruleset.validation.UniqueValidator
 import com.unciv.models.stats.Stat
 import com.unciv.models.stats.Stats
+import com.unciv.models.stats.SubStat
 import com.unciv.models.translations.MAX_CONDITIONAL_NESTING
 import com.unciv.models.translations.TranslationCache
 import com.unciv.models.translations.TranslationEntry
@@ -158,6 +160,15 @@ class TranslationTests {
             println("""$action (value "$value") is missing its translation template.""")
         }
         Assert.assertEquals("This test will only pass when there is a template for all unit actions", 0, failures)
+    }
+
+    @Test
+    fun allSubStatsAreOfferedForTranslation() {
+        // SubStat names are not ruleset objects, so no json scan picks them up: the
+        // Translation writer must get them from the "stockpile" parameter type (#16182)
+        val offered = UniqueParameterType.entries.flatMap { it.getTranslationWriterStringsForOutput() }.toSet()
+        val missing = SubStat.entries.map { it.text }.filterNot { it in offered }
+        Assert.assertEquals("SubStat names missing from the translation writer output", emptyList<String>(), missing)
     }
 
     @Test

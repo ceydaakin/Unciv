@@ -483,6 +483,8 @@ enum class UniqueParameterType(
             return ruleset.tileResources.filter { it.value.isStockpiled }.keys +
                 Stat.entries.map { it.name } + SubStat.StoredFood.text + SubStat.GoldenAgePoints.text
         }
+        // SubStat names are not ruleset objects, so no json scan would offer them to translators
+        override fun getTranslationWriterStringsForOutput() = SubStat.entries.map { it.text }.toSet()
     },
 
     /** Used by [UniqueType.ImprovesResources], implemented by [com.unciv.models.ruleset.tile.TileResource.matchesFilter] */
